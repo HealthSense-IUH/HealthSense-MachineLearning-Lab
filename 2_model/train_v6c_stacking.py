@@ -1,196 +1,47 @@
+"""Điểm chạy huấn luyện mô hình HealthSense AFib V6C Stacking.
+
+Luồng huấn luyện đầy đủ gồm 4 bước (chi tiết được tách gọn trong gói `2_model/v6/`):
+1. `v6/dataset.py`: Nạp bảng 14 đặc trưng (4 domain) và khóa nhóm theo bệnh nhân (`domain:subject_id`).
+2. `v6/trainer.py`: Sinh xác suất out-of-fold bằng GroupKFold(5) để tránh rò rỉ dữ liệu.
+3. `v6/models.py` + `v6/trainer.py`: Huấn luyện Meta-Learner (LogisticRegression) trên OOF và
+   huấn luyện lại 3 Base Learners (ExtraTrees, RandomForest, XGBoost) trên toàn tập train.
+4. Đóng gói `2_model/models/healthsense_af_v6c_stacking.pkl`.
+
+Chạy từ gốc repo:
+    python 2_model/train_v6c_stacking.py
+"""
+
+import sys
 from pathlib import Path
-import joblib
-import numpy as np
-import pandas as pd
 
-from sklearn.model_selection import GroupKFold
-from sklearn.ensemble import (
-    ExtraTreesClassifier,
-    RandomForestClassifier
-)
+# Đảm bảo import được gói `v6` dù chạy trực tiếp `python 2_model/train_v6c_stacking.py`
+MODEL_DIR = Path(__file__).resolve().parent
+if str(MODEL_DIR) not in sys.path:
+    sys.path.insert(0, str(MODEL_DIR))
 
-from xgboost import XGBClassifier
-
-from sklearn.linear_model import LogisticRegression
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler
-
-
-DATA = (
-    "1_prepare_data/data/features/v7/"
-    "healthsense_af_v6c_pacaware_train.csv"
+from v6 import (
+    fit_final_base_models,
+    fit_meta_learner,
+    generate_oof_predictions,
+    load_training_dataset,
+    save_stacking_bundle,
 )
 
 
-OUT = Path(
-    "2_model/models/"
-)
+def main() -> Path:
+    # Bước 1: Đọc dữ liệu train 14 đặc trưng và tạo nhóm bệnh nhân chống data leakage
+    features, labels, subject_groups = load_training_dataset()
 
-OUT.mkdir(
-    parents=True,
-    exist_ok=True
-)
+    # Bước 2: Sinh xác suất Out-Of-Fold bằng GroupKFold(5) theo bệnh nhân
+    oof_probabilities = generate_oof_predictions(features, labels, subject_groups)
 
+    # Bước 3: Huấn luyện Meta-Learner trên OOF & refit 3 Base Learners trên toàn tập train
+    meta_model = fit_meta_learner(oof_probabilities, labels)
+    final_base_models = fit_final_base_models(features, labels)
 
-FEATURES=[
-"HR_mean",
-"Mean_NN",
-"SDNN",
-"RMSSD",
-"NN50",
-"pNN50",
-"CV",
-"HF",
-"Total_Power",
-"HF_norm",
-"SD1",
-"SD2",
-"SampEn",
-"PPG_AC"
-]
+    # Bước 4: Đóng gói bundle {base_models, meta, features}
+    return save_stacking_bundle(final_base_models, meta_model)
 
 
-df=pd.read_csv(
-    DATA,
-    low_memory=False
-)
-
-
-X=df[FEATURES]
-y=df.label_v7.astype(int)
-
-groups=df.domain.astype(str)+":"+df.subject_id.astype(str)   # mã bệnh nhân trùng giữa các domain
-
-
-models={
-
-"ExtraTrees":
-ExtraTreesClassifier(
-    n_estimators=500,
-    class_weight="balanced",
-    n_jobs=-1,
-    random_state=42
-),
-
-
-"RandomForest":
-RandomForestClassifier(
-    n_estimators=500,
-    class_weight="balanced",
-    n_jobs=-1,
-    random_state=42
-),
-
-
-"XGBoost":
-XGBClassifier(
-    n_estimators=600,
-    max_depth=6,
-    learning_rate=0.05,
-    subsample=0.8,
-    colsample_bytree=0.8,
-    eval_metric="logloss",
-    tree_method="hist",
-    random_state=42
-)
-
-}
-
-
-gkf=GroupKFold(
-    n_splits=5
-)
-
-
-oof=np.zeros(
-    (len(df), len(models))
-)
-
-
-for fold,(train_idx,val_idx) in enumerate(
-    gkf.split(
-        X,
-        y,
-        groups
-    )
-):
-
-    print(
-        "FOLD",
-        fold+1
-    )
-
-    for j,(name,model) in enumerate(
-        models.items()
-    ):
-
-        print(
-            " ",
-            name
-        )
-
-        model.fit(
-            X.iloc[train_idx],
-            y.iloc[train_idx]
-        )
-
-
-        oof[val_idx,j]=(
-            model.predict_proba(
-                X.iloc[val_idx]
-            )[:,1]
-        )
-
-
-meta=Pipeline(
-[
-(
-"scale",
-StandardScaler()
-),
-(
-"lr",
-LogisticRegression(
-    max_iter=1000
-)
-)
-]
-)
-
-
-meta.fit(
-    oof,
-    y
-)
-
-
-# train final base models
-
-for name,model in models.items():
-
-    print(
-        "FINAL TRAIN",
-        name
-    )
-
-    model.fit(
-        X,
-        y
-    )
-
-
-joblib.dump(
-{
-"base_models":models,
-"meta":meta,
-"features":FEATURES
-},
-OUT /
-"healthsense_af_v6c_stacking.pkl"
-)
-
-
-print(
-"saved stacking"
-)
-
+if __name__ == "__main__":
+    main()
