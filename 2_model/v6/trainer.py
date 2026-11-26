@@ -24,14 +24,27 @@ def generate_oof_predictions(
     n_splits: int = N_OOF_FOLDS,
 ) -> np.ndarray:
     """Sinh ma trận xác suất out-of-fold (shape: n_samples x 3) bằng GroupKFold theo bệnh nhân."""
-    models = build_base_models()
+    if n_splits < 2:
+        raise ValueError(f"n_splits phải >= 2 để tạo dự đoán OOF, nhận được: {n_splits}")
+    n_unique_groups = int(subject_groups.nunique())
+    if n_unique_groups < n_splits:
+        raise ValueError(f"Số nhóm bệnh nhân ({n_unique_groups}) nhỏ hơn n_splits ({n_splits}).")
+
+    base_names = list(build_base_models().keys())
     gkf = GroupKFold(n_splits=n_splits)
-    oof = np.zeros((len(features), len(models)), dtype=float)
+    oof = np.zeros((len(features), len(base_names)), dtype=float)
 
     for fold, (train_idx, val_idx) in enumerate(gkf.split(features, labels, subject_groups)):
+        # Bảo đảm tuyệt đối không có bệnh nhân nào xuất hiện ở cả train lẫn validation trong cùng fold
+        overlap = set(subject_groups.iloc[train_idx]) & set(subject_groups.iloc[val_idx])
+        if overlap:
+            raise RuntimeError(f"Phát hiện rò rỉ bệnh nhân ở fold {fold + 1}: {overlap}")
+
         print(f"FOLD {fold + 1}/{n_splits}")
-        for col_idx, (name, model) in enumerate(models.items()):
+        fold_models = build_base_models()
+        for col_idx, name in enumerate(base_names):
             print(f"  - Training {name}")
+            model = fold_models[name]
             model.fit(features.iloc[train_idx], labels.iloc[train_idx])
             oof[val_idx, col_idx] = model.predict_proba(features.iloc[val_idx])[:, 1]
 

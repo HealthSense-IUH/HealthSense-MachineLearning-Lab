@@ -10,6 +10,8 @@ import hashlib
 import json
 from pathlib import Path
 
+import pandas as pd
+
 from .config import TEMPORAL_RULE_V2, V6_FEATURES
 
 
@@ -17,6 +19,57 @@ def compute_sha256(file_path: Path) -> str:
     """Tính mã băm SHA-256 theo luồng (không nạp toàn bộ file 1.9 GB vào RAM)."""
     with open(file_path, "rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def verify_sha256_manifest(manifest_path: Path, base_dir: Path | None = None) -> dict[str, str]:
+    """Xác minh toàn bộ các dòng `<sha256>  <filename>` trong file manifest SHA-256 đã đóng băng."""
+    root = base_dir or manifest_path.parent
+    verified: dict[str, str] = {}
+    for raw_line in manifest_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split()
+        if len(parts) < 2:
+            raise ValueError(f"Dòng SHA-256 không hợp lệ trong {manifest_path.name}: {line}")
+        expected_hash = parts[0].lower()
+        target_rel = parts[1].lstrip("*")
+        target_path = root / target_rel
+        if not target_path.is_file():
+            raise FileNotFoundError(f"Thiếu file cần đối chiếu SHA-256: {target_path}")
+        actual_hash = compute_sha256(target_path)
+        if actual_hash != expected_hash:
+            raise ValueError(
+                f"SHA-256 không khớp cho '{target_rel}': "
+                f"expected={expected_hash}, actual={actual_hash}"
+            )
+        verified[target_rel] = actual_hash
+    if not verified:
+        raise ValueError(f"File manifest SHA-256 rỗng: {manifest_path}")
+    return verified
+
+
+def verify_split_disjointness(
+    split_paths: dict[str, Path],
+    subject_col: str,
+) -> dict[str, int]:
+    """Kiểm chứng tuyệt đối không có bệnh nhân nào xuất hiện ở >= 2 tập (train/dev/test)."""
+    subject_sets: dict[str, set[str]] = {}
+    for split_name, path in split_paths.items():
+        df = pd.read_csv(path, usecols=[subject_col], low_memory=False)
+        subject_sets[split_name] = set(df[subject_col].dropna().astype(str).str.strip())
+
+    names = list(subject_sets.keys())
+    for i in range(len(names)):
+        for j in range(i + 1, len(names)):
+            a, b = names[i], names[j]
+            overlap = subject_sets[a] & subject_sets[b]
+            if overlap:
+                sample = sorted(overlap)[:5]
+                raise ValueError(
+                    f"Phát hiện {len(overlap)} bệnh nhân trùng giữa '{a}' và '{b}': {sample}"
+                )
+    return {name: len(subjects) for name, subjects in subject_sets.items()}
 
 
 def verify_model_card(card_path: Path, artifact_path: Path | None = None) -> dict:

@@ -77,6 +77,42 @@ class V6TrainingPipelineTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 v6.load_training_dataset(bad_csv)
 
+    def test_load_training_dataset_rejects_inf_nan_and_invalid_labels(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            csv_path = Path(tmp) / "train.csv"
+            _synthetic_training_csv(csv_path)
+            df = pd.read_csv(csv_path)
+
+            df_inf = df.copy()
+            df_inf.loc[0, "PPG_AC"] = np.inf
+            inf_path = Path(tmp) / "inf.csv"
+            df_inf.to_csv(inf_path, index=False)
+            with self.assertRaises(ValueError):
+                v6.load_training_dataset(inf_path)
+
+            df_nan = df.copy()
+            df_nan.loc[0, v6.V6_FEATURES] = np.nan
+            nan_path = Path(tmp) / "nan.csv"
+            df_nan.to_csv(nan_path, index=False)
+            with self.assertRaises(ValueError):
+                v6.load_training_dataset(nan_path, reject_nan=True)
+            cleaned_x, _, _ = v6.load_training_dataset(nan_path, drop_all_nan=True)
+            self.assertEqual(len(cleaned_x), len(df) - 1)
+
+            df_bad_label = df.copy()
+            df_bad_label.loc[0, "label_v7"] = 2
+            bad_label_path = Path(tmp) / "bad_label.csv"
+            df_bad_label.to_csv(bad_label_path, index=False)
+            with self.assertRaises(ValueError):
+                v6.load_training_dataset(bad_label_path)
+
+    def test_check_subject_leakage_detects_cross_split_overlap(self):
+        train_groups = pd.Series(["MIMIC:1", "MIMIC:2", "LIU:1"])
+        clean_eval = pd.Series(["MIMIC:3", "LIU:2"])
+        leaky_eval = pd.Series(["MIMIC:2", "LIU:9"])
+        self.assertEqual(v6.check_subject_leakage(train_groups, clean_eval), set())
+        self.assertEqual(v6.check_subject_leakage(train_groups, leaky_eval), {"MIMIC:2"})
+
     def test_end_to_end_oof_stacking_and_bundle_export(self):
         with tempfile.TemporaryDirectory() as tmp:
             csv_path = Path(tmp) / "train.csv"
