@@ -28,9 +28,7 @@ def generate_oof_predictions(
     gkf = GroupKFold(n_splits=n_splits)
     oof = np.zeros((len(features), len(models)), dtype=float)
 
-    for fold, (train_idx, val_idx) in enumerate(
-        gkf.split(features, labels, subject_groups)
-    ):
+    for fold, (train_idx, val_idx) in enumerate(gkf.split(features, labels, subject_groups)):
         print(f"FOLD {fold + 1}/{n_splits}")
         for col_idx, (name, model) in enumerate(models.items()):
             print(f"  - Training {name}")
@@ -47,9 +45,7 @@ def fit_meta_learner(oof_probabilities: np.ndarray, labels: pd.Series) -> Pipeli
     return meta
 
 
-def fit_final_base_models(
-    features: pd.DataFrame, labels: pd.Series
-) -> dict[str, object]:
+def fit_final_base_models(features: pd.DataFrame, labels: pd.Series) -> dict[str, object]:
     """Huấn luyện lại 3 base learners trên toàn bộ tập train để phục vụ suy luận thực tế."""
     models = build_base_models()
     for name, model in models.items():

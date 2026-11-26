@@ -19,7 +19,7 @@ MODEL_DIR = Path(__file__).resolve().parent
 if str(MODEL_DIR) not in sys.path:
     sys.path.insert(0, str(MODEL_DIR))
 
-from v6 import (
+from v6 import (  # noqa: E402
     fit_final_base_models,
     fit_meta_learner,
     generate_oof_predictions,

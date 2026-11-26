@@ -15,6 +15,7 @@ from .trainer import (
     generate_oof_predictions,
     save_stacking_bundle,
 )
+from .verification import compute_sha256, evaluate_temporal_rule_v2, verify_model_card
 
 __all__ = [
     "MODEL_FILENAME",
@@ -24,9 +25,12 @@ __all__ = [
     "V6_FEATURES",
     "build_base_models",
     "build_meta_model",
+    "compute_sha256",
+    "evaluate_temporal_rule_v2",
     "fit_final_base_models",
     "fit_meta_learner",
     "generate_oof_predictions",
     "load_training_dataset",
     "save_stacking_bundle",
+    "verify_model_card",
 ]

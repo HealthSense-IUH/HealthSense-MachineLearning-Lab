@@ -32,7 +32,5 @@ def load_training_dataset(
 
     features = df[V6_FEATURES]
     labels = df[LABEL_COLUMN].astype(int)
-    subject_groups = (
-        df[DOMAIN_COLUMN].astype(str) + ":" + df[SUBJECT_COLUMN].astype(str)
-    )
+    subject_groups = df[DOMAIN_COLUMN].astype(str) + ":" + df[SUBJECT_COLUMN].astype(str)
     return features, labels, subject_groups

@@ -8,9 +8,7 @@ siêu tham số huấn luyện và ngưỡng quy tắc bền vững thời gian 
 from pathlib import Path
 
 # Đường dẫn tương đối tính từ gốc repo HealthSense-MachineLearning-Lab
-TRAIN_DATA_PATH = Path(
-    "1_prepare_data/data/features/v7/healthsense_af_v6c_pacaware_train.csv"
-)
+TRAIN_DATA_PATH = Path("1_prepare_data/data/features/v7/healthsense_af_v6c_pacaware_train.csv")
 MODEL_OUTPUT_DIR = Path("2_model/models")
 MODEL_FILENAME = "healthsense_af_v6c_stacking.pkl"
 
