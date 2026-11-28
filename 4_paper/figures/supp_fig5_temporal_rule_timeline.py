@@ -4,6 +4,9 @@ Vẽ lại từ dự đoán khoá (locked predictions) của model V6C đã đó
 (2_model/models/healthsense_af_v6c_stacking.pkl, SHA-256 e27370c5...). Trục thời gian là thời gian
 thật trong stream: các đoạn PulseWatch liên tiếp, không chồng lấn, dài khoảng 30 s.
 
+Khổ hình theo tạp chí Computing (template một cột sn-jnl, bề rộng chữ 31pc = 131 mm): chèn ở toàn bề rộng chữ
+(linewidth) với tỉ lệ 1:1, chữ 8-8.5 pt khi in; chú giải chung xếp hai dòng dưới hình.
+
 Cần chạy trước protocol 01 và 03 để có 3_evaluation/results/pulsewatch_test_verified_streams.csv
 (file này dẫn xuất từ dữ liệu Synapse nên được gitignore). Kiểm tra: kết quả theo người tạo lại
 phải trùng 3_evaluation/results/pulsewatch_global_rule_v2_subject_results.csv.
@@ -35,7 +38,8 @@ K5, K2 = 5, 2
 
 plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Arial", "DejaVu Sans"],
                      "font.size": 8.5, "axes.labelsize": 8.5, "xtick.labelsize": 8, "ytick.labelsize": 8,
-                     "legend.fontsize": 8, "pdf.fonttype": 42})
+                     "legend.fontsize": 8, "pdf.fonttype": 42, "axes.linewidth": 0.6})
+TEXTWIDTH_IN = 372 / 72.27  # 31pc, bề rộng chữ của sn-jnl một cột
 
 
 def stream_table(g):
@@ -82,28 +86,30 @@ gb = s90[sid_b]
 imax = gb["meta_probability"].idxmax()
 ib, _ = first_alert(gb)
 
-fig, axes = plt.subplots(1, 2, figsize=(5.9, 3.2), sharey=True)
+fig, axes = plt.subplots(1, 2, figsize=(TEXTWIDTH_IN, 3.0), sharey=True)
 for ax, g, tag in ((axes[0], ga, "(a)"), (axes[1], gb, "(b)")):
     t = g["t_end"].to_numpy()
     p = g["meta_probability"].to_numpy()
     low = (g["ensemble_std"] <= SIG).to_numpy()
     ax.plot(t, p, color="0.55", linewidth=0.8, zorder=1)
-    ax.scatter(t[low], p[low], marker="o", s=22, color="#1f4e79", zorder=3,
+    ax.scatter(t[low], p[low], marker="o", s=20, color="#1f4e79", zorder=3,
                label=r"$\sigma_{\mathrm{dis}} \leq 0.05$")
-    ax.scatter(t[~low], p[~low], marker="x", s=24, color="#c55a11", zorder=3,
+    ax.scatter(t[~low], p[~low], marker="x", s=22, color="#c55a11", zorder=3,
                label=r"$\sigma_{\mathrm{dis}} > 0.05$")
-    ax.axhline(P5, color="0.3", linestyle="--", linewidth=0.8, label="0.80: five-window persistence branch")
-    ax.axhline(P2, color="0.3", linestyle=":", linewidth=0.9, label="0.90: two-window high-confidence branch")
+    ax.axhline(P5, color="0.3", linestyle="--", linewidth=0.8, label="0.80 (five-window branch)")
+    ax.axhline(P2, color="0.3", linestyle=":", linewidth=0.9, label="0.90 (two-window branch)")
     ax.set_xlabel("Time within stream (s)")
     ax.set_ylim(-0.02, 1.05)
     ax.text(0.01, 1.02, tag, transform=ax.transAxes, fontsize=9, fontweight="bold", va="bottom")
+    ax.spines[["top", "right"]].set_visible(False)
 axes[0].set_ylabel(r"AF probability $P_{\mathrm{meta}}$")
 t_alert = float(ga["t_end"].iloc[ia])
 axes[0].axvline(t_alert, color="#7b2c8f", linewidth=1.0)
-axes[0].text(t_alert, 0.08, f"  alert at {t_alert:.0f} s", color="#7b2c8f", fontsize=8, ha="left")
+axes[0].text(t_alert, 0.08, f"  alert at {t_alert:.0f} s", color="#7b2c8f", fontsize=8.5, ha="left")
 handles, labels = axes[1].get_legend_handles_labels()
-fig.legend(handles, labels, loc="lower center", ncol=2, frameon=False, fontsize=8)
-fig.tight_layout(rect=(0, 0.16, 1, 1))
+fig.legend(handles, labels, loc="lower center", ncol=2, frameon=False, fontsize=8, handlelength=2.0,
+           columnspacing=1.5)
+fig.tight_layout(rect=(0, 0.15, 1, 1), pad=0.3)
 fig.savefig(OUT / "fig5_temporal_rule_timeline.pdf")
 
 info = {
