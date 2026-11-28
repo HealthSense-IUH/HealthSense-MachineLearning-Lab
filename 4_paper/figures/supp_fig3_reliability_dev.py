@@ -1,7 +1,8 @@
 """Hình 3 của bản thảo: reliability diagram của bộ phân loại cố định trên DEV (xác suất thô và Platt OOF).
 
-Vẽ theo quy định hình của SN Computer Science: chữ không chân 8 pt ở kích thước in (rộng 135 mm),
-phân biệt hai đường bằng marker và kiểu nét ngoài màu, đánh dấu ô (a)/(b) thay cho tiêu đề trong hình.
+Vẽ theo quy định hình của tạp chí Computing (template một cột sn-jnl, bề rộng chữ 31pc = 131 mm):
+chèn ở 0.9 linewidth (118 mm) với tỉ lệ 1:1, nên mọi chữ không chân đúng 8 pt khi in; phân biệt hai
+đường bằng marker và kiểu nét ngoài màu, đánh dấu ô (a)/(b) thay cho tiêu đề trong hình.
 
 Đầu vào: 3_evaluation/results/dev_platt_oof_predictions.csv, do protocol 08_calibration_diagnostics.py sinh ra
 (file dẫn xuất từ dữ liệu Synapse nên được gitignore). Brier trong chú giải phải trùng
@@ -34,9 +35,10 @@ METHODS = [  # màu Okabe-Ito, thêm marker và kiểu nét để đọc đượ
     ("calibrated_probability_oof", "Platt (OOF)", "#D55E00", "s", "--"),
 ]
 PANELS = [("pulsewatch", "a"), ("deepbeat", "b")]
+TEXTWIDTH_IN = 372 / 72.27  # 31pc, bề rộng chữ của sn-jnl một cột
 
 d = pd.read_csv(SRC, low_memory=False)
-fig, axes = plt.subplots(1, 2, figsize=(5.3, 2.55), sharey=True)
+fig, axes = plt.subplots(1, 2, figsize=(0.9 * TEXTWIDTH_IN, 2.35), sharey=True)
 for ax, (dataset, letter) in zip(axes, PANELS):
     x = d[d["dataset"] == dataset]
     y = x["label"].to_numpy()
@@ -44,16 +46,19 @@ for ax, (dataset, letter) in zip(axes, PANELS):
     for col, name, colour, marker, style in METHODS:
         p = x[col].to_numpy()
         observed, predicted = calibration_curve(y, p, n_bins=10, strategy="uniform")
-        ax.plot(predicted, observed, color=colour, marker=marker, markersize=3.5, linestyle=style,
-                linewidth=1.1, label=f"{name}, Brier {brier_score_loss(y, p):.3f}")
+        ax.plot(predicted, observed, color=colour, marker=marker, markersize=3.2, linestyle=style,
+                linewidth=1.0, label=f"{name}, Brier {brier_score_loss(y, p):.3f}")
     ax.set(xlim=(0, 1), ylim=(0, 1), xlabel="Predicted probability (bin mean)")
-    ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0])
-    ax.text(-0.16 if letter == "a" else -0.06, 1.07, f"({letter})", transform=ax.transAxes,
+    ax.set_xticks([0, 0.5, 1.0])
+    ax.set_xticklabels(["0", "0.5", "1"])
+    ax.set_yticks([0, 0.5, 1.0])
+    ax.set_yticklabels(["0", "0.5", "1"])
+    ax.text(-0.2 if letter == "a" else -0.06, 1.08, f"({letter})", transform=ax.transAxes,
             fontweight="bold", va="top")
-    ax.legend(loc="upper left", frameon=False, handlelength=2.4)
+    ax.legend(loc="upper left", frameon=False, handlelength=2.2, borderaxespad=0.2)
     ax.spines[["top", "right"]].set_visible(False)
     print(dataset, x["subject_id"].nunique(), "người tham gia,", len(x), "cửa sổ")
-axes[0].set_ylabel("Observed AF fraction in bin")
-fig.tight_layout(w_pad=1.0)
+axes[0].set_ylabel("Observed AF fraction")
+fig.tight_layout(w_pad=0.8, pad=0.3)
 fig.savefig(OUT / "fig3_reliability_dev.pdf")
 print("Đã lưu", OUT / "fig3_reliability_dev.pdf")
