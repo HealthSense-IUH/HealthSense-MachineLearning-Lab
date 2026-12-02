@@ -238,12 +238,12 @@ Cửa sổ không AF của DeepBeat TEST chỉ đến từ hai người tham gia
 
 ### Bảng 7 của bản thảo: số liệu của các nghiên cứu đã công bố
 
-Bảng 7 (mục 6.7) đặt bộ phân loại cố định cạnh năm nghiên cứu phát hiện AF từ PPG. Các số dưới đây chép từ chính bài gốc (đối chiếu ngày 2026-12-02), không chạy lại. Thiết bị, nhãn, số lớp nhịp và đơn vị đánh giá khác nhau nên không so sánh trực tiếp được; so sánh cùng dữ liệu duy nhất là với CNN DeepBeat ở mục 6.3.
+Bảng 7 (mục 6.7) đặt bộ phân loại cố định cạnh năm nghiên cứu phát hiện AF từ PPG. Các số dưới đây chép từ chính bài gốc, không chạy lại; ngày 2026-12-02 từng hàng được mở lại và đối chiếu trực tiếp với trang bài gốc (toàn văn trên JACC và PMC; riêng Poh chỉ có tóm tắt của nhà xuất bản, Han là bản author manuscript trên PMC). Thiết bị, nhãn, số lớp nhịp và đơn vị đánh giá khác nhau nên không so sánh trực tiếp được; so sánh cùng dữ liệu duy nhất là với CNN DeepBeat ở mục 6.3.
 
 | Nghiên cứu | Dữ liệu đánh giá | Độ nhạy / độ đặc hiệu | Vị trí trong bài gốc |
 |---|---|---|---|
-| Poh et al. 2018 (Heart) | 1013 người, 3039 đoạn 17 s, tập test độc lập | 95.2% / 99.0% (theo đoạn) | Tóm tắt |
-| Dörr et al. 2019 (WATCH AF) | 508 người, 237 có AF | 93.7% / 98.2% (theo người) | Tóm tắt |
+| Poh et al. 2018 (Heart) | 1013 người, 3039 đoạn 17 s, tập test độc lập | 95.2% / 99.0% (theo đoạn) | Tóm tắt trên trang nhà xuất bản (toàn văn cần trả phí) |
+| Dörr et al. 2019 (WATCH AF) | 508 người, 237 có AF, mỗi người một bản ghi 5 phút | 93.7% / 98.2% (theo người) | Tóm tắt và toàn văn (Bảng 2) |
 | Torres-Soto & Ashley 2020 (DeepBeat) | 15 người, cohort ngoài (ambulatory), cửa sổ 25 s | 0.98 / 0.99 | Bảng 3; tập test giữ lại cũng 0.98 / 0.99 (Bảng 2) |
 | Liu et al. 2022 (JAHA) | 45 bệnh nhân giữ lại, 23 384 đoạn 10 s, 6 lớp | 94.4% / 93.4% (lớp AF) | Bảng 2 |
 | Han et al. 2026 (IEEE TBME) | 106 người, cross-validation hai fold tách theo người, đoạn 30 s, 3 lớp | 97.52% / 98.30% (lớp AF) | Bảng IV (bản author manuscript trên PMC) |
