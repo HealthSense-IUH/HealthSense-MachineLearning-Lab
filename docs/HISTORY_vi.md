@@ -258,7 +258,7 @@ Kết quả tổng thể hỗ trợ giữ `PPG_AC`, nhưng không đồng nghĩa
 
 `4_paper/analyses/supp_stacking_vs_single_dev.py` so sánh stacking với từng base learner và với các baseline đơn giản. Thiết lập giữ nguyên như ablation `PPG_AC`: cùng bảng huấn luyện, cùng GroupKFold theo `domain:subject_id`, cùng ba cohort DEV, không chạm TEST. Chạy từ gốc repo với `PYTHONPATH=.`.
 
-Bảng dưới là số macro trên ba DEV. ΔAUROC là chênh lệch quan sát được của macro AUROC (stacking trừ mô hình so sánh), giống Bảng 4 của bản thảo. Khoảng tin cậy 95% là percentile của paired subject-cluster bootstrap (1000 lượt, 989 lượt hợp lệ). Trung bình bootstrap của Δ nằm ở cột `dAUROC_mean` của `stacking_vs_single_dev_bootstrap_delta.csv`.
+Bảng dưới là số macro trên ba DEV. ΔAUROC là chênh lệch quan sát được của macro AUROC (stacking trừ mô hình so sánh), giống Bảng 5 của bản thảo. Khoảng tin cậy 95% là percentile của paired subject-cluster bootstrap (1000 lượt, 989 lượt hợp lệ). Trung bình bootstrap của Δ nằm ở cột `dAUROC_mean` của `stacking_vs_single_dev_bootstrap_delta.csv`.
 
 | Mô hình | Macro AUROC | Macro PR-AUC | Macro Brier | ΔAUROC [95% CI] |
 |---|---:|---:|---:|---|
