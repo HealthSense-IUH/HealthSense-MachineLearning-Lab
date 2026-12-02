@@ -220,7 +220,35 @@ Global Rule V2 hiện là exploratory candidate cho untouched external validatio
 
 Kết quả theo người tạo lại trùng `pulsewatch_global_rule_v2_subject_results.csv`, sai lệch xác suất tối đa khoảng 1e-11. Đầu ra nằm ở `4_paper/results/fig5_temporal_rule_timeline.*`.
 
-**Quy định hình của SN Computer Science.** Hình 3, 4 và 5 được vẽ ở đúng kích thước in: chữ không chân 8–9 pt, phân biệt các đường bằng kiểu nét hoặc marker ngoài màu, đánh dấu ô bằng (a)/(b) và không đặt tiêu đề trong hình. Hình 5 rộng 150 mm (bằng bề rộng chữ của bản thảo). File PDF trong `4_paper/results/` trùng từng điểm ảnh với file hình trên Overleaf.
+**Quy định hình của tạp chí Computing.** Bản thảo dùng template một cột `sn-jnl` của Springer, bề rộng chữ 31pc (131 mm). Hình 3, 4 và 5 được vẽ ở đúng kích thước in: chữ không chân 8–8.5 pt, phân biệt các đường bằng kiểu nét hoặc marker ngoài màu, đánh dấu ô bằng (a)/(b) và không đặt tiêu đề trong hình. Hình 3 chèn ở 0.9 bề rộng chữ, Hình 4 và Hình 5 ở toàn bề rộng chữ. File PDF trong `4_paper/results/` trùng từng điểm ảnh với file hình trên Overleaf.
+
+### Độ nhạy và độ đặc hiệu ở mức cửa sổ trên TEST (phân tích bổ sung)
+
+Protocol 09 chỉ báo cáo các chỉ số không phụ thuộc ngưỡng (AUROC, AP, Brier). `4_paper/analyses/supp_window_threshold_metrics_test.py` bổ sung độ nhạy, độ đặc hiệu, PPV và NPV ở mức cửa sổ trên ba tập TEST dùng lại, tại ba ngưỡng đã cố định từ trước: 0.5, và 0.80, 0.90 của Global Rule V2. Không có ngưỡng nào được chọn trên TEST. Khoảng tin cậy 95% là percentile của bootstrap theo cụm người tham gia (5000 lượt, cùng cách với protocol 09). Chạy từ gốc repo với `PYTHONPATH=.`.
+
+Bảng dưới là kết quả ở ngưỡng 0.5 (mục 6.1 của bản thảo); cả ba ngưỡng nằm ở Bảng S3 của Online Resource 3.
+
+| Tập TEST | Người tham gia | Cửa sổ (AF) | Độ nhạy [95% CI] | Độ đặc hiệu [95% CI] |
+|---|---|---|---|---|
+| PulseWatch | 16 | 30 158 (3472) | 0.9683 [0.9375, 0.9897] | 0.9914 [0.9828, 0.9962] |
+| DeepBeat | 7 | 1363 (611) | 0.9820 [0.8085, 1.0000] | 0.8577 [0.8527, 0.8743] |
+| Liu 2022 | 7 | 920 (440) | 0.9909 [0.9473, 1.0000] | 0.9375 [0.7205, 0.9967] |
+
+Cửa sổ không AF của DeepBeat TEST chỉ đến từ hai người tham gia, nên khoảng tin cậy của độ đặc hiệu ở tập này chỉ dựa trên hai cụm và cần đọc thận trọng (PulseWatch TEST có 13 người, Liu 2022 TEST có 7 người có cửa sổ không AF). Số DeepBeat ở ngưỡng 0.5 trùng với số đã dùng khi so sánh với CNN DeepBeat (độ nhạy 0.98, độ đặc hiệu 0.86). Đầu ra là `4_paper/results/window_threshold_metrics_test_summary.csv` và `window_threshold_metrics_test_run_info.json` (chỉ số tổng hợp, không có dòng theo cửa sổ hay theo người).
+
+### Bảng 7 của bản thảo: số liệu của các nghiên cứu đã công bố
+
+Bảng 7 (mục 6.7) đặt bộ phân loại cố định cạnh năm nghiên cứu phát hiện AF từ PPG. Các số dưới đây chép từ chính bài gốc (đối chiếu ngày 2026-12-02), không chạy lại. Thiết bị, nhãn, số lớp nhịp và đơn vị đánh giá khác nhau nên không so sánh trực tiếp được; so sánh cùng dữ liệu duy nhất là với CNN DeepBeat ở mục 6.3.
+
+| Nghiên cứu | Dữ liệu đánh giá | Độ nhạy / độ đặc hiệu | Vị trí trong bài gốc |
+|---|---|---|---|
+| Poh et al. 2018 (Heart) | 1013 người, 3039 đoạn 17 s, tập test độc lập | 95.2% / 99.0% (theo đoạn) | Tóm tắt |
+| Dörr et al. 2019 (WATCH AF) | 508 người, 237 có AF | 93.7% / 98.2% (theo người) | Tóm tắt |
+| Torres-Soto & Ashley 2020 (DeepBeat) | 15 người, cohort ngoài (ambulatory), cửa sổ 25 s | 0.98 / 0.99 | Bảng 3; tập test giữ lại cũng 0.98 / 0.99 (Bảng 2) |
+| Liu et al. 2022 (JAHA) | 45 bệnh nhân giữ lại, 23 384 đoạn 10 s, 6 lớp | 94.4% / 93.4% (lớp AF) | Bảng 2 |
+| Han et al. 2026 (IEEE TBME) | 106 người, cross-validation hai fold tách theo người, đoạn 30 s, 3 lớp | 97.52% / 98.30% (lớp AF) | Bảng IV (bản author manuscript trên PMC) |
+
+Hàng "This study" lấy từ bảng ở mục trên (ngưỡng 0.5): độ nhạy 96.8–99.1%, độ đặc hiệu 85.8–99.1% trên 30 người của ba tập TEST. Tison et al. 2018, Bashar et al. 2019, Lee et al. 2013 và Han et al. 2020 không đưa vào bảng: từ nguồn đọc được, hoặc không có độ nhạy và độ đặc hiệu (Lee), hoặc đơn vị đánh giá không nêu rõ (Tison), hoặc kết quả AF chính được tính trên chính dữ liệu phát triển (Bashar, Han 2020).
 
 ---
 

@@ -4,7 +4,7 @@ Code and results behind the atrial fibrillation (AF) classifier of the HealthSen
 stacked classifier (Extra Trees, Random Forest and XGBoost with a logistic-regression meta-learner) on 14
 features of 30-s photoplethysmography (PPG) windows, plus a temporal persistence rule. The classifier and
 its evaluation are described in *"HealthSense: An AI- and IoT-Based System for Atrial Fibrillation Screening
-from Wearable Photoplethysmography"* (submitted to SN Computer Science).
+from Wearable Photoplethysmography"* (manuscript prepared for the journal *Computing*, Springer).
 
 **[PAPER.md](PAPER.md)** maps every table, figure and supplementary analysis of the paper to the script that
 produces it and the file that stores the result.
